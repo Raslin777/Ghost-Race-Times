@@ -28,7 +28,9 @@ No runs yet.
 
 ## 0-60 mph, tuned
 
-No runs yet.
+| # | Driver | Car | Time |
+|---|---|---|---|
+| 1 | Raslin777 | 2020 750xi | 3.08 s |
 
 ## 60-130 mph, tuned
 
