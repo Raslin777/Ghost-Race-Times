@@ -69,6 +69,16 @@ test('what is no entry, or does not count, is left out', () => {
   assert.equal(board([...Object.values(cases), issue()]).runs.length, 1);
 });
 
+test('a name or driver that is no text, or a name nobody could have picked, is left out and the job goes on', () => {
+  const odd = [true, null, 5, ['Anna'], { a: 1 }, ' Anna', 'Anna ', 'An  na', '__', 'Stock', '@Anna', 'Anna\n'];
+  for (const name of odd) {
+    const made = board([issue({ name }), issue()]);
+    assert.equal(made.runs.length, 1, JSON.stringify(name)); assert.equal(made.notes.length, 1); assert.match(page(made.board), /\| 1 \| Anna \|/);
+  }
+  for (const driver of [[hex(1, 16)], 1234567890123456, null]) assert.equal(board([issue({ driver })]).runs.length, 0, JSON.stringify(driver));
+  for (const name of ['Jörg', 'Ben_x', 'Anna B', 'M-Power 5']) assert.equal(board([issue({ name })]).runs[0].name, name);
+});
+
 test('an unknown slope is marked, a gentle one is not', () => {
   assert.equal(board([issue({ slope: undefined })]).board.stock.sixty[0].slope, null);
   assert.ok(!('slope' in board([issue({ slope: -0.9 })]).board.stock.sixty[0]));

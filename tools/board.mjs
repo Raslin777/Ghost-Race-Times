@@ -7,12 +7,11 @@
 // Writes board.json (what the app lists), runs/<id>.json (a run to race against) and LEADERBOARD.md.
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { KINDS, readRun } from './run.js';
+import { KINDS, readName, readRun } from './run.js';
 
 export const TOP = 100;
 const DOWNHILL = -1;               // percent: steeper than this and a run does not count
 const TITLES = { quarter: '1/4 mile', eighth: '1/8 mile', sixty: '0-60 mph', roll: '60-130 mph' };
-const NAME = /^[A-Za-z0-9À-ÖØ-öø-ÿ _-]{2,20}$/;
 
 /** The run in an entry, worked out again from its readings; null for an issue that is no entry. Throws when it is broken. */
 export function readEntry(issue, owner) {
@@ -20,8 +19,10 @@ export function readEntry(issue, owner) {
   const block = /^```json\r?\n(.+)\r?\n```\s*$/m.exec(issue.body || '');
   if (!block || !/^Run: /.test(issue.title)) return null;
   const { driver, name, relay, result, ...raw } = JSON.parse(block[1]);
-  if (!/^[0-9a-f]{16}$/.test(driver) || !NAME.test(name)) throw new Error('no driver');
-  const run = readRun({ ...raw, driver: '0'.repeat(64) });   // the car's secret is not in an entry
+  if (typeof driver !== 'string' || !/^[0-9a-f]{16}$/.test(driver)) throw new Error('no driver');
+  const secret = '0'.repeat(64);                             // the car's own is not in an entry
+  readName({ v: 1, driver: secret, name });                  // the same rule as when the name was picked
+  const run = readRun({ ...raw, driver: secret });
   return { ...run, driver, name, entry: issue.number, test: run.app === '0.0.0' };
 }
 
