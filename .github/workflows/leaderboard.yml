@@ -1,0 +1,51 @@
+# Makes the leaderboard again whenever an entry comes, goes or changes. Issues opened by anybody but the owner of this
+# repository (the relay posts in the owner's name) do not start it, and the tool leaves them out as well.
+# Nothing from an issue is ever put into a command here: the tool reads the entries itself.
+name: Leaderboard
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, deleted]
+  push:
+    branches: [main]
+    paths: ['tools/**', '.github/workflows/leaderboard.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: leaderboard
+  cancel-in-progress: false
+
+jobs:
+  leaderboard:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'issues' || github.event.issue.author_association == 'OWNER')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: read
+    steps:
+      - name: Get the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: The tool's own tests
+        run: node --test tests/*.test.mjs
+
+      - name: Make the leaderboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/board.mjs
+
+      - name: Commit what changed
+        run: |
+          git add -A board.json runs LEADERBOARD.md
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Leaderboard"
+          git push origin HEAD:main
