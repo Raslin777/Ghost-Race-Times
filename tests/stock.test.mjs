@@ -30,6 +30,12 @@ test('every line is complete and says something possible', () => {
   }
 });
 
+test('cars are under the make that sold them', () => {        // EPA lists some under the company that tested them
+  const wrong = { BMW: /supra|countryman|black badge/i, Audi: /golf|jetta|passat|tiguan|gallardo|huracan/i, Volkswagen: /^(audi|q7|tt|a3)\b/i, MINI: /^(x1|x2|228|m235)\b/i, Subaru: /^86\b/, Lincoln: /fusion|expedition|milan/i, 'Rolls-Royce': /bentley/i, Mitsubishi: /sebring|stratus/i };
+  for (const c of stock.cars) { const re = wrong[stock.makes[c[0]]]; assert.ok(!re || !re.test(c[1]), name(c)); }
+  assert.ok(stock.cars.some(c => stock.makes[c[0]] === 'Toyota' && /^Supra/.test(c[1])));
+});
+
 test('no car is in the list twice', () => {
   const seen = new Set();
   for (const c of stock.cars) { const k = c.slice(0, at.mid + 1).join('|'); assert.ok(!seen.has(k), k); seen.add(k); }

@@ -16,7 +16,7 @@ You pick a name on the first start. A name belongs to one driver, so nobody else
 
 ## Stock cars
 
-`stock.json` holds 0-60, 1/8 mile, 1/4 mile and 60-130 times for 8,452 stock versions of cars sold in the US since model year 2000, so there is always somebody to race.
+`stock.json` holds 0-60, 1/8 mile, 1/4 mile and 60-130 times for 8,451 stock versions of cars sold in the US since model year 2000, so there is always somebody to race.
 
 **Nearly all of these times are estimates, not tests.** They are worked out from the power, the weight and the drag that the maker reported to the US Environmental Protection Agency (public [test car lists](https://www.epa.gov/compliance-and-fuel-economy-data/data-cars-used-testing-fuel-economy)), with a model set by 108 published road tests. 85 versions have a published test of their own and are set to run what they ran there; they are marked as tested.
 
